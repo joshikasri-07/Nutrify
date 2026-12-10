@@ -1,0 +1,9 @@
+const limiter = require('express-rate-limit');
+ 
+const rateLimit = limiter.rateLimit({
+    windowMs:5*601000,
+    limit:50,
+    message:"please try after 5 min"
+})
+
+module.exports =rateLimit;
