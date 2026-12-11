@@ -3,7 +3,6 @@ const jwt = require('jsonwebtoken');
 const userModel = require('../models/userSchema')
 
 
-
 const Register = (req,res)=>{
     let userCred = req.body;
     try{
@@ -23,33 +22,133 @@ const Register = (req,res)=>{
 }
 
 
-const login = async(req,res)=>{
-    let userCred = req.body;
-    try{
-        let data = await userModel.findOne({email:userCred.email})
-        if(!data)
-        {
-            res.send({"message" : "user not found"})
-        }
-        else
-        {
-            bcrypt.compare(userCred.password,data.password,(err,success)=>{
-                if(success)
-                {
-                    jwt.sign({id:data._id,role:data.role,email:data.email},process.env.secret_key,(err,token)=>{
-                        res.send({"message":"user login successful","token" : token})
-                    })
-                }
-                else{
-                    res.send({"message":"token not generated"})
-                }
-            })
+// const login = async(req,res)=>{
+//     let userCred = req.body;
+//     try{
+//         let data = await userModel.findOne({email:userCred.email})
+//         if(!data)
+//         {
+//             res.send({"message" : "user not found"})
+//         }
+//         else
+//         {
+//             bcrypt.compare(userCred.password,data.password,(err,success)=>{
+//                 if(success)
+//                 {
+//                     jwt.sign({id:data._id,role:data.role,email:data.email},process.env.secret_key,(err,token)=>{
+//                         res.send({"message":"user login successful","token" : token})
+//                     })
+//                 }
+//                 else{
+//                     res.send({"message":"token not generated"})
+//                 }
+//             })
+//         }
+
+//     }
+//     catch(err){
+//         console.log(err)
+//     }
+// }
+
+
+// const login = async(req,res)=>{
+//     let userCred = req.body;
+
+//     try{
+//         console.log("Database:", userModel.db.name);
+// console.log("Collection:", userModel.collection.name);
+// console.log("Email received:", userCred.email);
+//         let data = await userModel.findOne({email:userCred.email});
+
+//         if(!data)
+//         {
+//             return res.status(404).send({"message" : "user not found"});
+//         }
+//         else
+//         {
+//             let success = await bcrypt.compare(userCred.password,data.password);
+
+//             if(success)
+//             {
+//                 jwt.sign(
+//                     {id:data._id,role:data.role,email:data.email},
+//                     process.env.secret_key,
+//                     (err,token)=>{
+//                         if(err){
+//                             return res.status(500).send({"message":"Token generation failed"});
+//                         }
+
+//                         res.send({
+//                             "message":"user login successful",
+//                             "token" : token
+//                         });
+//                     }
+//                 );
+//             }
+//             else{
+//                 return res.status(401).send({"message":"Invalid password"});
+//             }
+//         }
+//     }
+//     catch(err){
+//         console.log(err);
+//         res.status(500).send({"message":"Login failed"});
+//     }
+// }
+
+
+
+
+
+const login = async (req, res) => {
+    const userCred = req.body;
+
+    try {
+        const data = await userModel.findOne({
+            email: userCred.email
+        });
+
+        if (!data) {
+            return res.status(404).send({
+                message: "User not found"
+            });
         }
 
+        const success = await bcrypt.compare(
+            userCred.password,
+            data.password
+        );
+
+        if (!success) {
+            return res.status(401).send({
+                message: "Incorrect password"
+            });
+        }
+
+        const token = jwt.sign(
+            {
+                id: data._id,
+                role: data.role,
+                email: data.email
+            },
+            process.env.secret_key
+        );
+
+        return res.status(200).send({
+            message: "User login successful",
+            token: token
+        });
+
+    } catch (err) {
+        console.log("Login error:", err);
+
+        return res.status(500).send({
+            message: "Login failed",
+            error: err.message
+        });
     }
-    catch(err){
-        console.log(err)
-    }
-}
+};
+
 
 module.exports = {login,Register};

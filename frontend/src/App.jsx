@@ -25,6 +25,8 @@ import {
 
 // Backend URL - keep your backend unchanged
 const API = "https://nutrify-hfoe.onrender.com/api";
+
+// const API ="http://localhost:7777/api";
 // Decode the JWT token
 function decodeToken(token) {
   try {
