@@ -3,23 +3,23 @@ const jwt = require('jsonwebtoken');
 const userModel = require('../models/userSchema')
 
 
-const Register = (req,res)=>{
-    let userCred = req.body;
-    try{
-        bcrypt.hash(userCred.password,10,async(err,hpass)=>{
-            if(hpass)
-            {
-                userCred.password = hpass;
-                let data = await userModel.create(userCred);
-                res.status(201).send({"message" : " registered successfully"})
-            }
-        })
+// const Register = (req,res)=>{
+//     let userCred = req.body;
+//     try{
+//         bcrypt.hash(userCred.password,10,async(err,hpass)=>{
+//             if(hpass)
+//             {
+//                 userCred.password = hpass;
+//                 let data = await userModel.create(userCred);
+//                 res.status(201).send({"message" : " registered successfully"})
+//             }
+//         })
        
-    }
-    catch(err){
-        console.log(err)
-    }
-}
+//     }
+//     catch(err){
+//         console.log(err)
+//     }
+// }
 
 
 // const login = async(req,res)=>{
@@ -101,13 +101,70 @@ const Register = (req,res)=>{
 
 
 
-const login = async (req, res) => {
-    const userCred = req.body;
+// 
 
+
+
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const userModel = require('../models/userSchema');
+
+// REGISTER
+const Register = async (req, res) => {
     try {
-        const data = await userModel.findOne({
-            email: userCred.email
+        let userCred = req.body;
+
+        const email = userCred.email.trim().toLowerCase();
+
+        const existingUser = await userModel.findOne({ email });
+
+        if (existingUser) {
+            return res.status(409).send({
+                message: "Email already registered"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(
+            userCred.password,
+            10
+        );
+
+        userCred.email = email;
+        userCred.password = hashedPassword;
+
+        await userModel.create(userCred);
+
+        console.log("Registration database:", userModel.db.name);
+        console.log("Registration collection:", userModel.collection.name);
+        console.log("Registered email:", email);
+
+        return res.status(201).send({
+            message: "Registered successfully"
         });
+
+    } catch (err) {
+        console.log("Registration error:", err);
+
+        return res.status(500).send({
+            message: "Registration failed",
+            error: err.message
+        });
+    }
+};
+
+
+// LOGIN
+const login = async (req, res) => {
+    try {
+        const email = req.body.email.trim().toLowerCase();
+
+        console.log("Login database:", userModel.db.name);
+        console.log("Login collection:", userModel.collection.name);
+        console.log("Login email:", email);
+
+        const data = await userModel.findOne({ email });
+
+        console.log("User found:", !!data);
 
         if (!data) {
             return res.status(404).send({
@@ -116,7 +173,7 @@ const login = async (req, res) => {
         }
 
         const success = await bcrypt.compare(
-            userCred.password,
+            req.body.password,
             data.password
         );
 
@@ -150,5 +207,5 @@ const login = async (req, res) => {
     }
 };
 
+module.exports = { login, Register };
 
-module.exports = {login,Register};
