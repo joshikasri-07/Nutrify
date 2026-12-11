@@ -24,8 +24,7 @@ import {
 } from "lucide-react";
 
 // Backend URL - keep your backend unchanged
-const API = "http://localhost:7777/api";
-
+const API = "https://nutrify-hfoe.onrender.com/api";
 // Decode the JWT token
 function decodeToken(token) {
   try {
