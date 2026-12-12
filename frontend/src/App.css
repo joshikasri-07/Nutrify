@@ -1182,8 +1182,31 @@ body,
 }
 
 /* Food section */
-.food-image {
+/* .food-image {
   background: #252525;
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    object-position: center;
+} */
+
+
+.food-image {
+  width: 100%;
+  height: 180px;
+  background: #252525;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.food-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
 }
 
 .food-type {
